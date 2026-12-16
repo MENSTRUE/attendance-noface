@@ -1,11 +1,18 @@
-# Frontend — Attendance NoFace (React + TypeScript + Tailwind)
+# Frontend — React + TypeScript + Tailwind Dashboard
 
-Single-page dashboard connected to FastAPI `/api/health`, `/api/count`, `/api/logs`, and `/api/logs/csv`.
+Interactive web dashboard connected directly to the FastAPI backend (`/api/health`, `/api/count`, `/api/logs`, `/api/logs/csv`).
 
-## Build & Dev
-```bash
-cd frontend
+## Architecture & State Flow
+- `src/types/attendance.ts`: TypeScript interfaces matching backend Pydantic schemas.
+- `src/services/api.ts`: Fetch client for health checks, multipart image submission, and session logs.
+- `src/hooks/useAttendance.ts`: Custom React hook managing backend health status, loading/error states, inference results, and session history.
+- `src/components/`: Modular UI components (`Navbar.tsx`, `MetricsOverview.tsx`, `UploadPanel.tsx`, `PreviewCanvas.tsx`, `AttendanceTable.tsx`).
+- `src/pages/DashboardPage.tsx`: Main layout combining benchmark KPIs, upload controls, annotated preview canvas, and CSV export table.
+
+## Setup, Dev & Production Build
+```powershell
+Set-Location frontend
 npm install
-npm run dev      # Dev server on http://localhost:5173 (proxies /api -> 127.0.0.1:8000)
-npm run build    # Outputs static bundle to frontend/dist served automatically by FastAPI
+npm run dev      # Starts Vite dev server on http://localhost:5173 (proxies /api -> 127.0.0.1:8000)
+npm run build    # Compiles TypeScript and outputs bundle to frontend/dist/
 ```

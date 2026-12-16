@@ -1,6 +1,24 @@
-# Arsitektur Sistem — Attendance NoFace (Day 61)
-1. **Input Frame:** Pengguna mengunggah foto ruangan/kelas melalui React UI atau endpoint `POST /api/count`.
-2. **Preprocessing:** Gambar diubah ukurannya ke `640x640` dengan *letterbox padding* (`114, 114, 114`) dan dinormalisasi ke `[0.0, 1.0]` NCHW `float32`.
-3. **ONNX Inference:** `models/attendance_noface.onnx` (`yolov8n_finetuned`) dijalankan secara lokal di CPU menggunakan `onnxruntime`.
-4. **NMS & Privacy Blur:** Non-Maximum Suppression (`IoU=0.50`, `conf=0.30`) menyaring kotak deteksi orang, lalu 30% bagian atas setiap kotak (area kepala/wajah) diberi *Gaussian blur*.
-5. **Anonymous Logging:** Hanya jumlah hadirin (`headcount`), pita kepadatan, dan latensi yang dicatat ke log sesi CSV—tanpa menyimpan gambar mentah maupun identitas wajah.
+# Arsitektur Sistem & Kontrak API
+
+## 1. Komponen Utama
+1. **Frontend (`frontend/src/`):** Single-Page Application berbasis React 18 + TypeScript + Tailwind CSS (`UploadPanel`, `PreviewCanvas`, `AttendanceTable`, `MetricsOverview`).
+2. **Backend API (`backend/app/`):** Layanan FastAPI modular:
+   - `core/config.py`: Memuat konfigurasi path model dan threshold dari environment variables.
+   - `inference/onnx_detector.py`: Singleton `OnnxAttendanceDetector` yang menjalankan letterbox `640x640`, sesi `onnxruntime` CPU, NMS OpenCV, dan *30% top-region Gaussian blur*.
+   - `services/attendance_service.py`: Pengelola log kehadiran anonim dalam RAM (maks 100 baris sesi) dan generator ekspor CSV.
+   - `api/routes/attendance.py`: Endpoint REST tervalidasi dengan skema Pydantic v2.
+
+## 2. Kontrak Endpoint REST
+- **`GET /api/health`** -> `200 OK`:
+  ```json
+  {
+    "status": "ok",
+    "model_loaded": true,
+    "model_path": "attendance_noface.onnx",
+    "privacy_mode": "anonymous_headcount_no_face_recognition",
+    "biometrics_stored": false
+  }
+  ```
+- **`POST /api/count`** (`multipart/form-data`: `file`, `room_name`, `conf_thresh` `[0.05..0.95]`, `iou_thresh` `[0.10..0.95]`, `privacy_blur` `bool`) -> `200 OK`:
+  Mengembalikan `headcount`, `density_band`, `privacy_blur_applied`, `biometrics_stored: false`, `latency_ms`, `detections` (`x1, y1, x2, y2, confidence`), `annotated_image_b64`, dan daftar `logs`.
+- **`GET /api/logs/csv`** -> `200 OK` (`text/csv`): Mengunduh berkas `attendance_noface_log.csv`.

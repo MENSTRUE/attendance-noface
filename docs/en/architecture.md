@@ -1,6 +1,24 @@
-# System Architecture — Attendance NoFace (Day 61)
-1. **Frame Ingestion:** Users submit a classroom or event frame via the React dashboard or `POST /api/count`.
-2. **Preprocessing:** Images are letterbox-resized to `640x640` (`114, 114, 114` pad) and scaled to `[0.0, 1.0]` NCHW `float32`.
-3. **ONNX Runtime Inference:** `models/attendance_noface.onnx` (`yolov8n_finetuned`) executes locally on CPU via `CPUExecutionProvider`.
-4. **NMS & Head Privacy Blur:** OpenCV NMS (`IoU=0.50`, `conf=0.30`) filters person boxes, and the top 30% region of each box is blurred via `GaussianBlur`.
-5. **Biometric-Free Logging:** Only aggregate headcount, density band, and inference latency are recorded for CSV export.
+# System Architecture & API Contracts
+
+## 1. Component Overview
+1. **Frontend (`frontend/src/`):** React 18 + TypeScript + Tailwind CSS single-page dashboard (`UploadPanel`, `PreviewCanvas`, `AttendanceTable`, `MetricsOverview`).
+2. **Backend API (`backend/app/`):** Modular FastAPI service:
+   - `core/config.py`: Environment-driven model paths, default thresholds, and CORS settings.
+   - `inference/onnx_detector.py`: Stateless `OnnxAttendanceDetector` executing `640x640` letterbox preprocessing, `onnxruntime` CPU inference, OpenCV NMS, and 30% top-region Gaussian blur.
+   - `services/attendance_service.py`: In-memory session log store (`max 100` entries) and CSV exporter.
+   - `api/routes/attendance.py`: Validated REST endpoints backed by Pydantic v2 schemas.
+
+## 2. REST API Contracts
+- **`GET /api/health`** -> `200 OK`:
+  ```json
+  {
+    "status": "ok",
+    "model_loaded": true,
+    "model_path": "attendance_noface.onnx",
+    "privacy_mode": "anonymous_headcount_no_face_recognition",
+    "biometrics_stored": false
+  }
+  ```
+- **`POST /api/count`** (`multipart/form-data`: `file`, `room_name`, `conf_thresh` `[0.05..0.95]`, `iou_thresh` `[0.10..0.95]`, `privacy_blur` `bool`) -> `200 OK`:
+  Returns `headcount`, `density_band`, `privacy_blur_applied`, `biometrics_stored: false`, `latency_ms`, `detections` (`x1, y1, x2, y2, confidence`), `annotated_image_b64`, and updated `logs`.
+- **`GET /api/logs/csv`** -> `200 OK` (`text/csv`): Downloads `attendance_noface_log.csv`.
