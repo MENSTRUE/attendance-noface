@@ -1,4 +1,4 @@
-﻿# AGENTS.md — Operational Rules for Coding Agents (Day 61: Attendance NoFace)
+# AGENTS.md — Operational Rules for Coding Agents (Day 61: Attendance NoFace)
 
 ## 1. Source of Truth
 - **Experiment & Metrics:** `reports/test_metrics.json`, `reports/validation_comparison.csv`, `reports/dataset_audit.json`, `reports/leakage_audit.json`.
