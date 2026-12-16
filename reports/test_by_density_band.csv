@@ -1,0 +1,4 @@
+density_band,n,mean_true,mae,signed_bias,within_2_pct
+large_16_plus,5,17.2,1.4,-1.4,80.0
+medium_6_15,210,8.905,0.881,-0.567,88.095
+small_1_5,135,3.444,0.63,-0.2,94.815

@@ -1,0 +1,8 @@
+{
+  "champion_model": "yolov8n_finetuned",
+  "selected_on": "validation_count_mae",
+  "val_count_mae": 0.78,
+  "val_count_rmse": 1.540871738427866,
+  "val_map50": 0.961804156347347,
+  "val_within_2_pct": 91.71428571428571
+}

@@ -1,0 +1,31 @@
+{
+  "project": "Day 61 \u2014 Attendance NoFace",
+  "champion_model": "yolov8n_finetuned",
+  "imgsz": 640,
+  "conf_thresh": 0.3,
+  "iou_thresh": 0.5,
+  "classes": {
+    "0": "person"
+  },
+  "privacy_mode": "anonymous_headcount_no_face_recognition",
+  "onnx_export": {
+    "onnx_file": "attendance_noface.onnx",
+    "exported_architecture": "yolov8n_finetuned",
+    "size_bytes": 12746281,
+    "size_mb": 12.16,
+    "input_name": "images",
+    "input_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output_shape": [
+      1,
+      5,
+      8400
+    ],
+    "median_ms_cpu": 101.59861449994878,
+    "passed": true
+  }
+}

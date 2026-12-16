@@ -1,0 +1,8 @@
+{
+  "source": "datacluster_crowd_hd_3k",
+  "exists": true,
+  "image_count": 100,
+  "label_txt_count": 0,
+  "used_for_supervised_training": false,
+  "reason": "Auxiliary crowd HD images without unified YOLO labels; kept separate for qualitative/domain audit."
+}

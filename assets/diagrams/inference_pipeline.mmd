@@ -1,0 +1,5 @@
+flowchart LR
+    A[Upload Room / Classroom Frame] --> B[Resize 640x640 Letterbox RGB]
+    B --> C[ONNX Runtime attendance_noface.onnx]
+    C --> D[NMS + Anonymous Count + Optional Head Privacy Blur]
+    D --> E[Attendance Log & CSV Export - Zero Face Biometrics]
